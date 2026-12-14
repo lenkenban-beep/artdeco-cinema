@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>金翠光影剧场 · Lumière Deco — 电影级动画布光、明暗构图与镜头语言手册</title>
+<meta name="description" content="系统拆解影视级三点布光、伦勃朗明暗构图、焦段叙事矩阵、互动布光光比模拟器与 AI 短剧镜头色调一致性规范。">
+<meta name="robots" content="index,follow">
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #071310;
+  --bg-deep: #040b09;
+  --surface: #0d211c;
+  --surface-2: #122b24;
+  --gold: #dfc07c;
+  --gold-bright: #f4dc9e;
+  --gold-dim: rgba(223, 192, 124, 0.34);
+  --emerald: #1c5c4a;
+  --jade: #3fb592;
+  --ink: #f4eee1;
+  --ink-muted: #c2bba8;
+  --serif: Georgia, "Songti SC", "Noto Serif SC", "STSong", serif;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background:
+    radial-gradient(circle at 50% 0%, rgba(223,192,124,0.09), transparent 48%),
+    repeating-linear-gradient(90deg, rgba(223,192,124,0.025) 0 1px, transparent 1px 64px),
+    var(--bg);
+  color: var(--ink);
+  line-height: 1.76;
+}
+a { color: var(--gold-bright); text-underline-offset: 4px; }
+a:hover { color: #fff6db; }
+h1, h2, h3 { font-family: var(--serif); text-wrap: balance; letter-spacing: 0.03em; margin-top: 0; }
+
+/* Art Deco Stepped Frame & Sunburst */
+.marquee-bar {
+  background: var(--bg-deep);
+  border-bottom: 2px solid var(--gold);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  box-shadow: 0 6px 24px rgba(0,0,0,0.45);
+}
+.marquee-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand-crest {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+  color: var(--gold-bright);
+}
+.crest-diamond {
+  width: 34px;
+  height: 34px;
+  border: 1.5px solid var(--gold);
+  transform: rotate(45deg);
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, rgba(223,192,124,0.22), rgba(13,33,28,0.9));
+}
+.crest-diamond span {
+  transform: rotate(-45deg);
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--gold-bright);
+}
+.brand-text strong { display: block; font-family: var(--serif); font-size: 18px; letter-spacing: 0.14em; }
+.brand-text small { display: block; font-size: 11px; letter-spacing: 0.22em; color: var(--ink-muted); text-transform: uppercase; }
+.nav-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: 14px; }
+.nav-links a { text-decoration: none; color: var(--ink-muted); padding: 4px 0; border-bottom: 1px solid transparent; }
+.nav-links a:hover { color: var(--gold-bright); border-bottom-color: var(--gold); }
+
+.wrap { max-width: 1180px; margin: 0 auto; padding: 36px 20px 72px; }
+
+/* Deco Double Border Panel */
+.deco-frame {
+  position: relative;
+  background: linear-gradient(160deg, var(--surface) 0%, #091714 100%);
+  border: 1px solid var(--gold);
+  padding: 6px;
+  margin-bottom: 42px;
+  box-shadow: 0 24px 56px rgba(0,0,0,0.5);
+}
+.deco-frame-inner {
+  border: 1px solid var(--gold-dim);
+  padding: 34px 32px;
+  position: relative;
+}
+.deco-frame-inner::before,
+.deco-frame-inner::after {
+  content: "◆";
+  position: absolute;
+  color: var(--gold);
+  font-size: 12px;
+  line-height: 1;
+}
+.deco-frame-inner::before { top: 8px; left: 10px; }
+.deco-frame-inner::after { bottom: 8px; right: 10px; }
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  gap: 32px;
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .hero-grid { grid-template-columns: 1fr; }
+  .deco-frame-inner { padding: 24px 18px; }
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+  border-top: 1px solid var(--gold-dim);
+  border-bottom: 1px solid var(--gold-dim);
+  padding: 5px 14px;
+  margin-bottom: 18px;
+}
+.hero-title {
+  font-size: clamp(28px, 4vw, 44px);
+  line-height: 1.24;
+  color: var(--gold-bright);
+  margin-bottom: 16px;
+}
+.hero-lead { font-size: 16px; color: var(--ink-muted); margin: 0 0 22px; }
+.hero-kpi-strip {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 22px;
+}
+.kpi-stub {
+  background: rgba(7, 19, 16, 0.72);
+  border: 1px solid var(--gold-dim);
+  padding: 12px 14px;
+  text-align: center;
+}
+.kpi-stub b { display: block; font-family: var(--serif); font-size: 22px; color: var(--gold-bright); }
+.kpi-stub span { font-size: 12px; color: var(--ink-muted); }
+
+.stage-photo-box {
+  border: 2px solid var(--gold);
+  padding: 6px;
+  background: #040a08;
+}
+.stage-photo-box img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.photo-caption {
+  padding: 10px 12px 6px;
+  font-size: 12.5px;
+  color: var(--ink-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  border-top: 1px solid var(--gold-dim);
+  margin-top: 6px;
+}
+
+/* Sunburst Section Header */
+.sec-head {
+  text-align: center;
+  margin: 54px 0 28px;
+}
+.sec-head .roman {
+  display: inline-block;
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.28em;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.sec-head h2 {
+  font-size: clamp(24px, 3vw, 32px);
+  color: var(--gold-bright);
+  margin-bottom: 10px;
+}
+.sec-head p {
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--ink-muted);
+  font-size: 15px;
+}
+.deco-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 14px auto 0;
+  max-width: 340px;
+}
+.deco-rule::before, .deco-rule::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.deco-rule span { color: var(--gold); font-size: 12px; letter-spacing: 6px; }
+
+/* Interactive Lighting Simulator */
+.sim-grid {
+  display: grid;
+  grid-template-columns: 1fr 1.05fr;
+  gap: 28px;
+  align-items: stretch;
+}
+@media (max-width: 900px) { .sim-grid { grid-template-columns: 1fr; } }
+.sim-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.preset-row { display: flex; flex-wrap: wrap; gap: 10px; }
+.preset-btn {
+  background: rgba(7, 19, 16, 0.85);
+  color: var(--ink);
+  border: 1px solid var(--gold-dim);
+  padding: 9px 14px;
+  font-size: 13.5px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+.preset-btn:hover, .preset-btn.active {
+  background: linear-gradient(135deg, var(--gold), #b99247);
+  color: #081410;
+  border-color: var(--gold-bright);
+  font-weight: 700;
+}
+.range-field label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  color: var(--gold-bright);
+  margin-bottom: 6px;
+}
+.range-field input[type="range"] {
+  width: 100%;
+  accent-color: var(--gold);
+  cursor: pointer;
+}
+.stage-canvas {
+  border: 1px solid var(--gold);
+  min-height: 230px;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 20px;
+  background: #060f0d;
+}
+.stage-subject {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.sculpture-sphere {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid rgba(223,192,124,0.45);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
+}
+.stage-readout {
+  position: relative;
+  z-index: 2;
+  background: rgba(4, 11, 9, 0.84);
+  border: 1px solid var(--gold-dim);
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.prompt-box {
+  margin-top: 14px;
+  background: #050d0b;
+  border: 1px dashed var(--gold);
+  padding: 14px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: #e9d9b4;
+  word-break: break-word;
+}
+.copy-btn {
+  margin-top: 10px;
+  background: transparent;
+  color: var(--gold-bright);
+  border: 1px solid var(--gold);
+  padding: 7px 16px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.copy-btn:hover { background: var(--gold); color: #061310; font-weight: 700; }
+
+/* Grammar Cards */
+.cards-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+@media (max-width: 920px) { .cards-3 { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 620px) { .cards-3 { grid-template-columns: 1fr; } }
+.ticket-card {
+  background: linear-gradient(180deg, var(--surface-2) 0%, var(--surface) 100%);
+  border: 1px solid var(--gold-dim);
+  padding: 22px 20px;
+  position: relative;
+}
+.ticket-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 20px; right: 20px;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+.ticket-num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--gold);
+  letter-spacing: 0.16em;
+  margin-bottom: 8px;
+}
+.ticket-card h3 { font-size: 19px; color: var(--gold-bright); margin-bottom: 10px; }
+.ticket-card p { font-size: 14.5px; color: var(--ink-muted); margin: 0 0 12px; }
+.spec-tag {
+  display: inline-block;
+  font-size: 12px;
+  padding: 3px 9px;
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  margin: 0 6px 6px 0;
+}
+
+/* Responsive Table using Container Query */
+.table-container {
+  container-type: inline-size;
+  margin-top: 14px;
+}
+.deco-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  background: var(--surface);
+  border: 1px solid var(--gold);
+}
+.deco-table th, .deco-table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--gold-dim);
+  vertical-align: top;
+}
+.deco-table th {
+  background: #081814;
+  color: var(--gold-bright);
+  font-family: var(--serif);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+.deco-table tbody tr:hover { background: rgba(223, 192, 124, 0.06); }
+@container (max-width: 680px) {
+  .deco-table thead { display: none; }
+  .deco-table, .deco-table tbody, .deco-table tr, .deco-table td { display: block; width: 100%; }
+  .deco-table tr { border-bottom: 2px solid var(--gold); padding: 10px 0; }
+  .deco-table td { border-bottom: 1px dashed var(--gold-dim); padding: 8px 14px; }
+  .deco-table td::before {
+    content: attr(data-label) "：";
+    color: var(--gold-bright);
+    font-weight: 700;
+    display: inline-block;
+    margin-right: 6px;
+  }
+}
+
+/* Editorial Split */
+.editorial-split {
+  display: grid;
+  grid-template-columns: 1.05fr 1fr;
+  gap: 28px;
+  align-items: center;
+}
+@media (max-width: 880px) { .editorial-split { grid-template-columns: 1fr; } }
+.checklist { list-style: none; padding: 0; margin: 16px 0 0; }
+.checklist li {
+  padding: 10px 0 10px 26px;
+  position: relative;
+  border-bottom: 1px dashed rgba(223,192,124,0.22);
+  color: var(--ink-muted);
+  font-size: 14.5px;
+}
+.checklist li::before {
+  content: "❖";
+  position: absolute;
+  left: 0;
+  color: var(--gold);
+}
+.checklist li strong { color: var(--ink); }
+
+/* Accordion FAQ */
+.faq-list { display: grid; gap: 12px; }
+details.deco-faq {
+  background: var(--surface);
+  border: 1px solid var(--gold-dim);
+  padding: 0;
+}
+details.deco-faq[open] { border-color: var(--gold); }
+details.deco-faq summary {
+  cursor: pointer;
+  padding: 16px 20px;
+  font-family: var(--serif);
+  font-size: 16.5px;
+  color: var(--gold-bright);
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+details.deco-faq summary::-webkit-details-marker { display: none; }
+details.deco-faq summary::after {
+  content: "+";
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--gold);
+}
+details.deco-faq[open] summary::after { content: "−"; }
+.faq-body {
+  padding: 0 20px 18px;
+  color: var(--ink-muted);
+  font-size: 14.5px;
+  border-top: 1px solid rgba(223,192,124,0.18);
+  padding-top: 14px;
+}
+
+.footer {
+  margin-top: 56px;
+  border-top: 2px solid var(--gold);
+  background: var(--bg-deep);
+  padding: 34px 20px;
+  font-size: 13.5px;
+  color: var(--ink-muted);
+}
+.footer-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 24px;
+}
+@media (max-width: 760px) { .footer-inner { grid-template-columns: 1fr; } }
+
+h1, h2, h3 { text-wrap: balance; }
+</style>
+</head>
+<body>
+<header class="marquee-bar">
+  <div class="marquee-inner">
+    <a class="brand-crest" href="#top">
+      <div class="crest-diamond"><span>LD</span></div>
+      <div class="brand-text">
+        <strong>金翠光影剧场 · LUMIÈRE DECO</strong>
+        <small>Cinematography &amp; Animation Lighting Codex</small>
+      </div>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#simulator">光比模拟器</a>
+      <a href="#grammar">六大布光语法</a>
+      <a href="#lenses">焦段叙事表</a>
+      <a href="#consistency">短剧色调连贯</a>
+      <a href="#faq">常见问答</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top" class="wrap">
+  <section class="deco-frame">
+    <div class="deco-frame-inner hero-grid">
+      <div>
+        <div class="eyebrow">Act I · Cinematography Monograph · 2026</div>
+        <h1 class="hero-title">电影级动画分镜布光、明暗构图与镜头语言实操手册</h1>
+        <p class="hero-lead">无论你是制作独立三维/二维动画、影视级 AI 微短剧，还是搭建多镜连贯的分镜视觉资产，决定成片“廉价感”还是“银幕感”的核心从来不是像素堆叠，而是<strong>主辅光比（Key-to-Fill Ratio）、动机光源方向、色温分层与光学焦段呼吸感</strong>。</p>
+        <p class="hero-lead">本手册以经典装饰艺术剧场的精密舞台布光思维为骨架，把摄影棚里的光圈、色温、逆光轮廓与焦段叙事，拆解为可直接落地的参数矩阵与交互模拟器。</p>
+        <div class="hero-kpi-strip">
+          <div class="kpi-stub"><b>2:1 – 16:1</b><span>影视光比全谱系</span></div>
+          <div class="kpi-stub"><b>6 大焦段</b><span>14mm–135mm 情绪表</span></div>
+          <div class="kpi-stub"><b>3 层色温</b><span>前景/主体/背景分离</span></div>
+        </div>
+      </div>
+      <div class="stage-photo-box">
+        <img src="./images/hero-artdeco-stage.jpg" alt="装饰艺术翡翠大理石与香槟金电影布光舞台及光学镜头主视觉" width="1280" height="720" fetchpriority="high">
+        <div class="photo-caption">
+          <span>图 01 · 装饰艺术剧场舞台三点主逆光与棱镜折射演示</span>
+          <span>1280×720 · 光比 8:1 · 3400K/5600K</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="simulator">
+    <div class="sec-head">
+      <div class="roman">ACT II · INTERACTIVE STAGE</div>
+      <h2>剧场光比、色温与布光指令实时模拟器</h2>
+      <p>切换五种电影级影调预设，或手动拉动光比与色温滑块，即时观察球体受光面、暗部层次变化，并一键复制可直接用于 Blender / 实拍布光单 / AI 视频分镜的布光描述词。</p>
+      <div class="deco-rule"><span>◆◆◆</span></div>
+    </div>
+
+    <div class="deco-frame">
+      <div class="deco-frame-inner sim-grid">
+        <div class="sim-controls">
+          <div>
+            <div style="font-size:13px;color:var(--gold);margin-bottom:8px;letter-spacing:0.12em;">1. 选择经典影调预设（PRESETS）</div>
+            <div class="preset-row" id="presetRow">
+              <button type="button" class="preset-btn active" data-preset="rembrandt">伦勃朗剧场光</button>
+              <button type="button" class="preset-btn" data-preset="noir">黑色电影硬明暗</button>
+              <button type="button" class="preset-btn" data-preset="golden">黄金时刻暖逆光</button>
+              <button type="button" class="preset-btn" data-preset="neon">霓虹双色冷暖</button>
+              <button type="button" class="preset-btn" data-preset="highkey">高调清透漫射</button>
+            </div>
+          </div>
+
+          <div class="range-field">
+            <label for="ratioSlider"><span>主辅光比（Key : Fill Ratio）</span><strong id="ratioVal">8 : 1（强戏剧张力）</strong></label>
+            <input id="ratioSlider" type="range" min="2" max="16" step="1" value="8">
+          </div>
+
+          <div class="range-field">
+            <label for="tempSlider"><span>主光色温（Key Color Temp）</span><strong id="tempVal">3400K（暖钨丝香槟金）</strong></label>
+            <input id="tempSlider" type="range" min="2800" max="7600" step="200" value="3400">
+          </div>
+
+          <div class="range-field">
+            <label for="angleSlider"><span>主光入射水平角（Azimuth）</span><strong id="angleVal">45° 侧上方</strong></label>
+            <input id="angleSlider" type="range" min="15" max="120" step="5" value="45">
+          </div>
+
+          <div>
+            <div style="font-size:13px;color:var(--gold);letter-spacing:0.12em;">生成的分镜布光提示词（Prompt / 灯光单）</div>
+            <div class="prompt-box" id="promptOut"></div>
+            <button type="button" class="copy-btn" id="copyPromptBtn">复制当前布光参数</button>
+          </div>
+        </div>
+
+        <div class="stage-canvas" id="stageCanvas">
+          <div class="stage-subject">
+            <div class="sculpture-sphere" id="sculptureSphere" aria-label="光影受光球体实时预览"></div>
+          </div>
+          <div class="stage-readout" id="stageReadout"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="grammar">
+    <div class="sec-head">
+      <div class="roman">ACT III · LIGHTING GRAMMAR</div>
+      <h2>决定画面高级感的六大电影级布光语法</h2>
+      <p>任何复杂的多机位场景，本质上都由主光（Key）、辅光（Fill）、轮廓光（Rim）与环境动机光（Motivated Practical）四种基础元件按比例组合而成。</p>
+      <div class="deco-rule"><span>❖</span></div>
+    </div>
+
+    <div class="cards-3">
+      <article class="ticket-card">
+        <div class="ticket-num">PLATE 01 · REMBRANDT</div>
+        <h3>伦勃朗三角光（45° 高侧主光）</h3>
+        <p>主光置于人物斜前方约 45°、高于视线 30° 的位置，在背光侧脸颊形成倒三角形亮区。既保留立体颧骨与鼻梁雕塑感，又让另一半面庞沉入克制的阴影，是悬疑、正剧与厚重情感戏的首选。</p>
+        <span class="spec-tag">建议光比 6:1 – 8:1</span>
+        <span class="spec-tag">柔光箱 + 格栅</span>
+      </article>
+
+      <article class="ticket-card">
+        <div class="ticket-num">PLATE 02 · CHIAROSCURO</div>
+        <h3>明暗对照法（低调度硬影）</h3>
+        <p>大幅压低甚至完全撤掉辅光，使用菲涅尔聚光灯或百叶窗硬切光束，让画面超过 65% 落入深黑影调，只在眼神、手部动作或关键道具上打亮高光，瞬间制造宿命感与紧张情绪。</p>
+        <span class="spec-tag">建议光比 12:1 – 16:1</span>
+        <span class="spec-tag">硬光源 / 丁达尔烟雾</span>
+      </article>
+
+      <article class="ticket-card">
+        <div class="ticket-num">PLATE 03 · MOTIVATED PRACTICAL</div>
+        <h3>动机实景光（灯具入画逻辑）</h3>
+        <p>让画面里每一束主光都能找到“合理解释”——例如桌角的黄铜台灯、雨夜窗外的冷色街灯或走廊顶部的荧光管。先布置入画灯具（Practical），再用外置大灯顺着同一方向强化照度，画面可信度立刻翻倍。</p>
+        <span class="spec-tag">色温差 ≥ 1800K</span>
+        <span class="spec-tag">拒绝无源平光</span>
+      </article>
+
+      <article class="ticket-card">
+        <div class="ticket-num">PLATE 04 · SEPARATION RIM</div>
+        <h3>双色边缘轮廓光（人物脱底）</h3>
+        <p>暗色服装或深发角色置身深色布景时极易“糊进背景”。在角色斜后上方 135° 架设一支窄束冷色或暖金色轮廓光，沿肩线与发丝勾勒出 2–4 像素的纤细高光边缘，立刻拉开空间纵深。</p>
+        <span class="spec-tag">135° 后侧逆光</span>
+        <span class="spec-tag">景深分层关键</span>
+      </article>
+
+      <article class="ticket-card">
+        <div class="ticket-num">PLATE 05 · VOLUMETRIC HAZE</div>
+        <h3>体积雾与空气透视（景层呼吸）</h3>
+        <p>均匀稀薄的水基薄雾（Haze）能让光束可视化、让远景反差自然衰减。注意不要用过浓的白烟导致黑位发灰，应在逆光轴线上把雾浓度控制在肉眼刚能看见光柱边缘的临界点。</p>
+        <span class="spec-tag">前实中透后灰</span>
+        <span class="spec-tag">保留黑位扎实度</span>
+      </article>
+
+      <article class="ticket-card">
+        <div class="ticket-num">PLATE 06 · SPLIT COLOR</div>
+        <h3>互补色温分层（前景暖 / 背景冷）</h3>
+        <p>把主光锚定在 3200K–3600K 的琥珀暖色以烘托肤色质感，而将环境背光与窗外天光设定在 5600K–6800K 的青蓝色调。冷暖对冲能在不提高饱和度的前提下带来极高的电影辨识度。</p>
+        <span class="spec-tag">3200K 暖主体</span>
+        <span class="spec-tag">6200K 冷环境</span>
+      </article>
+    </div>
+  </section>
+
+  <section id="lenses">
+    <div class="sec-head">
+      <div class="roman">ACT IV · OPTICAL NARRATIVE MATRIX</div>
+      <h2>全画幅焦段与情绪叙事参数对照表</h2>
+      <p>焦段不只是“拍远还是拍近”，更是摄影机与角色心理距离的刻度尺。下表汇总六大主力电影定焦段的空间透视特征与分镜应用策略（窄屏自动折叠为卡片视图）。</p>
+      <div class="deco-rule"><span>◆</span></div>
+    </div>
+
+    <div class="table-container">
+      <table class="deco-table">
+        <thead>
+          <tr>
+            <th>等效焦段</th>
+            <th>水平视角与透视特性</th>
+            <th>核心叙事情绪</th>
+            <th>短剧 / 动画高频应用场景</th>
+            <th>常见构图避坑</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-label="等效焦段"><strong>14mm – 18mm</strong><br>超广角</td>
+            <td data-label="视角与透视">夸大前景物体与纵深线条，边缘出现强张力拉伸</td>
+            <td data-label="核心情绪">压迫、孤立、宏大奇观、眩晕不安</td>
+            <td data-label="应用场景">开场世界观定场镜头、狭窄走廊追逐、仰拍高耸建筑</td>
+            <td data-label="构图避坑">避免将人物面部放在画面四角，易产生明显五官畸变</td>
+          </tr>
+          <tr>
+            <td data-label="等效焦段"><strong>24mm – 28mm</strong><br>环境广角</td>
+            <td data-label="视角与透视">兼具人物神态与环境交代，走位空间感极强</td>
+            <td data-label="核心情绪">沉浸临场、游走观察、纪实呼吸感</td>
+            <td data-label="应用场景">一镜到底跟拍、双人移动对白、室内空间调度</td>
+            <td data-label="构图避坑">背景元素过多时需靠明暗光区引导视线，否则杂乱</td>
+          </tr>
+          <tr>
+            <td data-label="等效焦段"><strong>35mm</strong><br>黄金叙事标准</td>
+            <td data-label="视角与透视">接近人眼自然观察透视，兼顾中景与近景</td>
+            <td data-label="核心情绪">克制、真实、电影感叙事基准</td>
+            <td data-label="应用场景">微短剧 60% 以上对话主镜头、情绪起承转合过场</td>
+            <td data-label="构图避坑">平拍视角容易显得像日常 Vlog，需配合机位高低差</td>
+          </tr>
+          <tr>
+            <td data-label="等效焦段"><strong>50mm</strong><br>人眼亲密焦段</td>
+            <td data-label="视角与透视">几乎零几何畸变，背景虚化自然柔和</td>
+            <td data-label="核心情绪">平等对话、真诚凝视、温和细腻</td>
+            <td data-label="应用场景">单人中近景独白、眼神交换正反打、手部道具特写</td>
+            <td data-label="构图避坑">正反打切换时需严格保持轴线与眼神高度一致</td>
+          </tr>
+          <tr>
+            <td data-label="等效焦段"><strong>85mm</strong><br>经典人像特写</td>
+            <td data-label="视角与透视">显著压缩背景、柔和奶油焦外，聚焦微表情</td>
+            <td data-label="核心情绪">深情、脆弱、心理独白、戏剧爆发</td>
+            <td data-label="应用场景">高潮泪目特写、人物初登场慢镜头、反转表情定格</td>
+            <td data-label="构图避坑">浅景深下焦点偏移 2 厘米即脱焦，须紧盯近侧眼睛</td>
+          </tr>
+          <tr>
+            <td data-label="等效焦段"><strong>135mm+</strong><br>长焦空间压缩</td>
+            <td data-label="视角与透视">极强压缩前景与远景距离，背景化作抽象色块</td>
+            <td data-label="核心情绪">窥视感、宿命逼近、抽离孤独</td>
+            <td data-label="应用场景">人群中锁定主角、远距离跟踪埋伏、夕阳剪影长镜头</td>
+            <td data-label="构图避坑">手抖会被成倍放大，AI 生成时需锁定镜头缓慢平推</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="consistency">
+    <div class="sec-head">
+      <div class="roman">ACT V · CONTINUITY &amp; WORKFLOW</div>
+      <h2>多镜头短剧与动画的布光连贯性（Lighting Continuity）实战</h2>
+      <p>单帧惊艳不难，难的是把 40 个镜头拼成 2 分钟短片时，每一刀剪辑都不跳戏。建立“场景光照圣经”是工业化流程的分水岭。</p>
+      <div class="deco-rule"><span>❖</span></div>
+    </div>
+
+    <div class="deco-frame">
+      <div class="deco-frame-inner editorial-split">
+        <div>
+          <h3 style="font-size:23px;color:var(--gold-bright);margin-bottom:12px;">四步锁定整场戏的光影一致性</h3>
+          <p style="color:var(--ink-muted);font-size:15px;">在独立动画与 AI 短剧制作中，最容易破坏观众沉浸感的并非穿帮道具，而是上一镜主光从左侧打来、下一镜反打却变成平光白脸。只要在开拍或生图前固化四份锚点，就能大幅压缩返工率：</p>
+          <ul class="checklist">
+            <li><strong>固定方位时钟图（Clock-Face Light Map）</strong>：以场景北向为 12 点，标死主光源与窗光所在钟点，所有正反打镜头必须严格镜像遵循该光轴。</li>
+            <li><strong>锁定色温双锚（Kelvin Dual-Anchor）</strong>：整场戏只允许 1 个主色温与 1 个环境副色温（例如 3400K 暖灯 + 6000K 夜空），禁止不同镜头混入第 3 种杂色高光。</li>
+            <li><strong>黑位地板一致（Black Floor Consistency）</strong>：在调色或后期合成节点里统一示波器暗部底线（如 IRE 5–8），防止剪辑点出现“前一镜深邃、后一镜灰蒙”的割裂感。</li>
+            <li><strong>垂直题材资料与平台参考校验</strong>：在前期调研不同细分赛道的视觉规范与发行生态时——例如梳理成熟向成人短剧、AI 短剧、动画厂牌及垂直平台的公开资料与官方域名——创作者可以借助专注行业事实索引的 <a href="https://chengrenbaike.com/" target="_blank" rel="noopener">成人百科</a> 核对各品牌定位与可验证官方入口，避免在搜集案例时误入仿冒站点。</li>
+          </ul>
+        </div>
+        <div class="stage-photo-box">
+          <img src="./images/cinema-chiaroscuro.jpg" alt="电影感高反差冷暖明暗构图与银幕景深实景参考" width="1024" height="576" loading="lazy" decoding="async">
+          <div class="photo-caption">
+            <span>图 02 · 影院级暗部黑位保护与高光滚落参考</span>
+            <span>1024×576 · IRE 6 Black Floor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="sec-head">
+      <div class="roman">ACT VI · FREQUENTLY ASKED QUESTIONS</div>
+      <h2>分镜布光与镜头语言常见实操问答</h2>
+      <div class="deco-rule"><span>◆</span></div>
+    </div>
+
+    <div class="faq-list">
+      <details class="deco-faq" open>
+        <summary>1. 为什么同样用柔和灯光，实拍或 AI 生成画面还是显得“发平、像塑料”？</summary>
+        <div class="faq-body">核心原因通常是“主辅光比过低（接近 1:1）”以及“缺少负补光（Negative Fill）”。想消除塑料感，不要盲目加灯，反而应在角色背光侧放置吸光黑旗，把暗部压下去，将光比拉到 4:1 以上，皮肤与织物微纹理就会立刻浮现。</div>
+      </details>
+      <details class="deco-faq">
+        <summary>2. 竖屏 9:16 微短剧的布光逻辑和传统 16:9 宽银幕有什么区别？</summary>
+        <div class="faq-body">竖屏画面左右空间窄、上下留白大，且 90% 观众在手机小屏观看。因此竖屏布光要优先保证人物面部眼神光清晰、背景纵向形成“顶暗—中亮—底稳”的三段式明暗层次，同时比宽银幕略微收窄极端黑位（约 6:1 优于 16:1），避免手机低亮度环境下看不清细节。</div>
+      </details>
+      <details class="deco-faq">
+        <summary>3. AI 视频生成时，怎么写布光词才不会让模型随机乱打光？</summary>
+        <div class="faq-body">避免空泛的“cinematic lighting”堆砌，应明确写出三要素：<strong>光源方向</strong>（如 key light from upper left 45 degrees）、<strong>光质软硬</strong>（soft diffused / hard spotlight）以及<strong>双色温分层</strong>（warm 3400K practical lamp + cool 6000K moonlight rim）。上方模拟器输出的就是标准三要素句式。</div>
+      </details>
+      <details class="deco-faq">
+        <summary>4. 夜景室内戏既想显得“很暗”，又不想画面出现严重噪点，怎么做？</summary>
+        <div class="faq-body">电影夜景的秘密是“高曝光拍摄 + 后期压暗，外加局部高对比点光源”。实拍或渲染时确保暗部仍保留足够信噪比，同时画面里一定要有一处 75%–90% 亮度的小面积高光（台灯、烛火、门缝光）作为视觉锚点，人眼就会把其余区域自动感知为深邃黑夜。</div>
+      </details>
+      <details class="deco-faq">
+        <summary>5. 同一场景里使用 24mm 广角与 85mm 长焦混剪，怎样避免视觉突兀？</summary>
+        <div class="faq-body">关键在于“景别跳级而非焦段硬切”。不要用 24mm 和 85mm 拍出同样大小的人物半身像（背景压缩率突变会引发眩晕），而应让 24mm 负责全景/中全景、85mm 负责特写/大特写，并保持两者的色温曲线和暗部反差完全一致。</div>
+      </details>
+      <details class="deco-faq">
+        <summary>6. 独立团队做前期视觉风格板（Lookbook）时，如何高效整理行业对标资料？</summary>
+        <div class="faq-body">建议按“题材 × 光影基调 × 焦段占比 × 发行渠道”建立四栏索引表，先从官方释出的预告片、分镜设定集与合规品牌目录交叉验证来源真实性，再抽取 12–16 张代表色卡与光位草图作为全组统一基准。</div>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <div>
+      <strong style="color:var(--gold-bright);font-family:var(--serif);font-size:16px;">金翠光影剧场 · LUMIÈRE DECO CINEMA</strong>
+      <p style="margin:8px 0 0;">独立动画、微短剧与影像创作者的电影级布光、明暗构图与光学叙事静态参考站。全站零外部追踪脚本，纯原生 HTML/CSS/JS 构建。</p>
+    </div>
+    <div>
+      <strong style="color:var(--gold-bright);font-family:var(--serif);">延伸索引与合规参考</strong>
+      <p style="margin:8px 0 0;">如需查阅成人短剧、AI 短剧、动漫、漫画、小说及 AI 创作平台的公开品牌档案与官方入口核验信息（仅提供事实资料索引，不含播放与下载），可参考 <a href="https://chengrenbaike.com/" target="_blank" rel="noopener">成人百科</a>。</p>
+      <p style="margin:8px 0 0;font-size:12px;opacity:0.75;">© 2026 Lumière Deco Monograph · Updated 2026-12-14</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  const presets = {
+    rembrandt: { ratio: 8, temp: 3400, angle: 45, name: '伦勃朗剧场光', rim: '#48b89f', mood: '雕塑感侧逆明暗、克制优雅、经典戏剧张力', en: 'Rembrandt 45-degree key lighting, warm tungsten highlights with deep emerald shadows' },
+    noir:      { ratio: 15, temp: 4600, angle: 85, name: '黑色电影硬明暗', rim: '#8fa7b8', mood: '极高反差硬切影调、悬疑宿命与心理压迫', en: 'hard chiaroscuro film noir spotlight, razor-sharp shadow falloff, minimal fill' },
+    golden:    { ratio: 5, temp: 3000, angle: 110, name: '黄金时刻暖逆光', rim: '#f5be6b', mood: '浪漫怀旧、柔和空气感与金边发丝逆光', en: 'golden hour warm 3000K backlight rim, luminous volumetric haze, soft amber fill' },
+    neon:      { ratio: 10, temp: 6400, angle: 65, name: '霓虹双色冷暖', rim: '#e06ca8', mood: '赛博都市夜色、强烈冷暖对冲与潮流氛围', en: 'dual-tone cyan and magenta motivated neon lighting, wet specular reflections' },
+    highkey:   { ratio: 2, temp: 5600, angle: 25, name: '高调清透漫射', rim: '#a7dfd2', mood: '明快轻盈、细腻肤质与低反差治愈观感', en: 'high-key soft diffused daylight 5600K, gentle fill ratio 2:1, airy bright tones' }
+  };
+
+  const ratioSlider = document.getElementById('ratioSlider');
+  const tempSlider = document.getElementById('tempSlider');
+  const angleSlider = document.getElementById('angleSlider');
+  const ratioVal = document.getElementById('ratioVal');
+  const tempVal = document.getElementById('tempVal');
+  const angleVal = document.getElementById('angleVal');
+  const sphere = document.getElementById('sculptureSphere');
+  const stage = document.getElementById('stageCanvas');
+  const readout = document.getElementById('stageReadout');
+  const promptOut = document.getElementById('promptOut');
+  const copyBtn = document.getElementById('copyPromptBtn');
+  let currentPreset = 'rembrandt';
+
+  function kelvinToRgb(k) {
+    if (k <= 3200) return '#ffbe73';
+    if (k <= 4200) return '#f5d79b';
+    if (k <= 5400) return '#f7f1e3';
+    if (k <= 6400) return '#cfe8ff';
+    return '#9ed2ff';
+  }
+
+  function render() {
+    const r = Number(ratioSlider.value);
+    const k = Number(tempSlider.value);
+    const a = Number(angleSlider.value);
+    const p = presets[currentPreset];
+    const keyColor = kelvinToRgb(k);
+    const fillAlpha = Math.max(0.06, 0.55 - (r / 18) * 0.48).toFixed(2);
+    const lightX = Math.round(25 + (a / 120) * 55);
+    const lightY = Math.round(22 + (1 - a / 120) * 18);
+
+    const ratioLabel = r <= 3 ? '柔和低反差' : r <= 6 ? '自然电影感' : r <= 10 ? '强戏剧张力' : '极致硬明暗';
+    const tempLabel = k <= 3400 ? '暖钨丝香槟金' : k <= 4800 ? '中性微暖室内光' : k <= 5800 ? '标准日光白' : '冷冽月光/青霓虹';
+
+    ratioVal.textContent = `${r} : 1（${ratioLabel}）`;
+    tempVal.textContent = `${k}K（${tempLabel}）`;
+    angleVal.textContent = `${a}° ${a > 90 ? '侧后逆光' : a > 55 ? '大侧光' : '前侧主光'}`;
+
+    sphere.style.background = `radial-gradient(circle at ${lightX}% ${lightY}%, ${keyColor} 0%, rgba(28, 70, 58, ${fillAlpha}) 58%, #040b09 100%)`;
+    sphere.style.boxShadow = `-12px 14px 36px rgba(0,0,0,0.85), inset -8px -6px 18px ${p.rim}55`;
+    stage.style.background = `radial-gradient(circle at ${lightX}% 18%, ${keyColor}24 0%, #06120f 65%, #030807 100%)`;
+
+    readout.innerHTML = `<strong style="color:var(--gold-bright);">${p.name}</strong> · 情绪定位：${p.mood}<br><span style="color:var(--ink-muted);">建议黑位：IRE ${r >= 10 ? '4–6' : '7–10'} ｜ 轮廓光色：${p.rim} ｜ 补光衰减：${Math.round((1 - Number(fillAlpha)) * 100)}%</span>`;
+    promptOut.textContent = `${p.en}, key-to-fill ratio ${r}:1, key light at ${a} degrees azimuth, ${k}K key color temperature, subtle rim separation light, balanced black floor, 35mm cinema lens, rich tonal roll-off`;
+  }
+
+  document.getElementById('presetRow').addEventListener('click', (e) => {
+    const btn = e.target.closest('.preset-btn');
+    if (!btn) return;
+    currentPreset = btn.dataset.preset;
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.toggle('active', b === btn));
+    const p = presets[currentPreset];
+    ratioSlider.value = p.ratio;
+    tempSlider.value = p.temp;
+    angleSlider.value = p.angle;
+    render();
+  });
+
+  [ratioSlider, tempSlider, angleSlider].forEach(el => el.addEventListener('input', render));
+
+  copyBtn.addEventListener('click', () => {
+    const txt = promptOut.textContent;
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt).then(() => {
+        copyBtn.textContent = '已复制到剪贴板 ✓';
+        setTimeout(() => copyBtn.textContent = '复制当前布光参数', 1800);
+      });
+    }
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
